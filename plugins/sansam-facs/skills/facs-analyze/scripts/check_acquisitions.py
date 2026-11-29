@@ -67,9 +67,7 @@ def main() -> int:
     import flowkit as fk
 
     experiment = os.path.abspath(args.experiment)
-    wsp, fcs_dir = find_inputs(experiment)
-    wsp = args.workspace or wsp
-    fcs_dir = args.fcs_dir or fcs_dir
+    wsp, fcs_dir = find_inputs(experiment, args.fcs_dir, args.workspace)
 
     ws = fk.Workspace(wsp, fcs_samples=fcs_dir)
     rows = []

@@ -86,9 +86,7 @@ def load_inventory_without_workspace(fcs_dir: str) -> dict:
 def load_inventory(experiment: str, fcs_dir: str | None, workspace: str | None) -> dict:
     import flowkit as fk
 
-    wsp, found_dir = find_inputs(experiment)
-    wsp = workspace or wsp
-    fcs_dir = fcs_dir or found_dir
+    wsp, fcs_dir = find_inputs(experiment, fcs_dir, workspace)
     ws = fk.Workspace(wsp, fcs_samples=fcs_dir)
     samples = {}
     for sid in ws.get_sample_ids():
@@ -499,6 +497,9 @@ def main() -> int:
          "--sample-population-plan", os.path.join(out, "plan.json"),
          "--contract-metadata", os.path.join(out, "export_contract.json"),
          "--analysis-channels", mapping["dna_pnn"], mapping["target_pnn"],
+         # Copies each raw measurement under its bare PnN alias, which is what
+         # the generated configs reference. Needs facspseudocolor#48.
+         "--raw-compatible-columns",
          "--profile", "minimal_provenance_v1"],
         "population export")
     op = [l for l in stdout.splitlines() if l.startswith("FLOWJO_OPERATION_DIR=")]

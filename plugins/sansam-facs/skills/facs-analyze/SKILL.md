@@ -250,9 +250,10 @@ Fixed upstream, workarounds removed:
   scaffold keeps passing `-P` parameters, because `run_analysis.sh` is meant to
   show every setting it uses at the point of use.
 - `export_flowjo_populations.py --raw-compatible-columns` crashed on PnS labels
-  containing spaces (#43, fixed by #48). The flag is usable again. This
-  scaffold still does **not** pass it: the exported CSVs, the generated configs
-  and the all-events export all share FlowKit's `raw__<PnN> <PnS>` naming, and
-  changing that is a coordinated change across `inventory_workspace.py`,
-  `prepare_analysis.py` and every config they write. Worth doing deliberately,
-  against a real workspace, rather than as part of removing a workaround.
+  containing spaces (#43, fixed by #48). The scaffold now passes it, and the
+  generated configs reference bare PnN names: `FL2-A` rather than
+  `raw__FL2-A Propidium Iodide PE-A`. The flag is additive -- the `raw__` and
+  `scaled__` columns are still written, so nothing is lost and the exporter
+  still refuses an export whose PnN aliases are not unique. The all-events
+  export follows automatically, because its `--dna-column-name` is taken from
+  the same `exported_column()` helper.

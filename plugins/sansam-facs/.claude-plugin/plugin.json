@@ -1,6 +1,6 @@
 {
   "name": "sansam-facs",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Prepare and run facspseudocolor analyses on Sansam Lab flow-cytometry experiments: inventory a FlowJo workspace, export gated populations with provenance, generate configs, render reports, and collect quantitation.",
   "author": {
     "name": "Sansam Lab"

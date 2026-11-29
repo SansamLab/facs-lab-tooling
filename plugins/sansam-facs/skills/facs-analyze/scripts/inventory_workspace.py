@@ -19,34 +19,57 @@ import sys
 
 
 def exported_column(pnn: str, pns: str) -> str:
-    """Column name export_flowjo_populations.py writes for a detector.
+    """Column name the analysis configs reference for a detector.
 
-    FlowKit labels a channel "<PnN> <PnS>" when a PnS label exists. The
-    exporter prefixes raw measurements with "raw__". The friendlier
-    --raw-compatible-columns naming is deliberately NOT used. It was unusable
-    on this cytometer until SansamLab/facspseudocolor#48, and switching to it
-    now would have to change the column names written by prepare_analysis.py
-    and every generated config in step, so it is a coordinated change to make
-    against a real workspace rather than a drive-by.
+    FlowKit labels a channel "<PnN> <PnS>" when a PnS label exists, and the
+    exporter writes those under "raw__"/"scaled__" prefixes. Passing
+    --raw-compatible-columns additionally copies each raw measurement under
+    its bare PnN alias, which is what the configs use: "FL2-A" rather than
+    "raw__FL2-A Propidium Iodide PE-A". The prefixed columns are still
+    written, so nothing is lost.
+
+    That flag was unusable on this cytometer until
+    SansamLab/facspseudocolor#48, because every channel here carries a
+    multi-word PnS.
+
+    The exporter refuses an export whose PnN aliases are not unique, so these
+    names cannot silently collide.
     """
-    return f"raw__{pnn} {pns}" if pns else f"raw__{pnn}"
+    del pns  # the PnS half is not part of the alias
+    return pnn
 
 
-def find_inputs(experiment: str) -> tuple[str, str]:
-    wsp = [
-        os.path.join(experiment, f)
-        for f in sorted(os.listdir(experiment))
-        if f.lower().endswith(".wsp") and not f.startswith("._")
-    ]
-    if not wsp:
-        sys.exit(f"No .wsp file directly inside {experiment}")
-    if len(wsp) > 1:
-        wsp.sort(key=os.path.getmtime, reverse=True)
-        print(
-            "NOTE: several workspaces present; using the most recently modified:\n  "
-            + "\n  ".join(os.path.basename(w) for w in wsp),
-            file=sys.stderr,
-        )
+def find_inputs(
+    experiment: str,
+    fcs_dir: str | None = None,
+    workspace: str | None = None,
+) -> tuple[str, str]:
+    """Locate the workspace and FCS directory for an experiment.
+
+    An explicit `fcs_dir` or `workspace` short-circuits the corresponding
+    search. Without that, an experiment folder that has accumulated analysis
+    run directories holding their own FCS copies is ambiguous, and the
+    ambiguity error fires before the caller's override can be applied.
+    """
+    if workspace is not None:
+        wsp = [workspace]
+    else:
+        wsp = [
+            os.path.join(experiment, f)
+            for f in sorted(os.listdir(experiment))
+            if f.lower().endswith(".wsp") and not f.startswith("._")
+        ]
+        if not wsp:
+            sys.exit(f"No .wsp file directly inside {experiment}")
+        if len(wsp) > 1:
+            wsp.sort(key=os.path.getmtime, reverse=True)
+            print(
+                "NOTE: several workspaces present; using the most recently modified:\n  "
+                + "\n  ".join(os.path.basename(w) for w in wsp),
+                file=sys.stderr,
+            )
+    if fcs_dir is not None:
+        return wsp[0], fcs_dir
     fcs_dirs = []
     for root, dirs, files in os.walk(experiment, followlinks=True):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -73,9 +96,7 @@ def main() -> int:
     import flowkit as fk  # imported late so --help works without it
 
     experiment = os.path.abspath(args.experiment)
-    wsp, fcs_dir = find_inputs(experiment)
-    wsp = args.workspace or wsp
-    fcs_dir = args.fcs_dir or fcs_dir
+    wsp, fcs_dir = find_inputs(experiment, args.fcs_dir, args.workspace)
 
     ws = fk.Workspace(wsp, fcs_samples=fcs_dir)
     sample_ids = ws.get_sample_ids()
