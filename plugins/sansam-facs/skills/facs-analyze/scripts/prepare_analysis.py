@@ -360,11 +360,11 @@ def write_configs(out: str, mapping: dict, mode: str, data_dir: str, inv: dict) 
     panels = header + [
         f"# Groups in `replicates:` are {mapping['groups_are'].replace('_', ' ')}.",
     ] + common + [
-        "# Off by default: the package's default phase bands are on the legacy",
-        "# normalized scale and land far below the plotted (background-subtracted",
-        "# + offset) data. To draw them, run scripts/fit_phase_bands.R and paste",
-        "# the ranges it prints, then set this to true.",
-        "show_phase_gates: false",
+        "# The package derives the band split from each acquisition's own fitted",
+        "# EdU boundary (SansamLab/facspseudocolor#42, merged), so the overlay",
+        "# lands on the data. Requires facspseudocolor at or after that fix.",
+        "# Set negative_y_range / s_phase_y_range here only to override it.",
+        "show_phase_gates: true",
         f"pdf_width: {max(7, 2 * columns)}",
         "pdf_height_per_row: 2.3",
         'output_pdf: "results/pseudocolor_panels.pdf"',

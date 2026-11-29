@@ -167,19 +167,15 @@ Produces the pseudocolor panel figure, one quantitation report per group, and
 percent EdU-positive, event counts, the background-subtracted EdU median, and
 that value relative to the reference.
 
-The panel figure is generated with the cell-cycle gate overlay **off**. To draw
-it, derive the bands from the data rather than the package defaults:
+The panel figure is generated with the cell-cycle gate overlay **on**. The
+package splits the bands at each acquisition's own fitted EdU boundary, so the
+boxes land on the data without anything being derived by hand.
 
-```bash
-Rscript scripts/fit_phase_bands.R "<analysis dir>" config_panels.yml
-```
-
-Paste the two ranges it prints into the panels config and set
-`show_phase_gates: true`. It takes the negative/positive split from the
-package's own per-acquisition fitted EdU boundary and the outer limits from
-the plotted data, and warns when the boundary varies too much between
-acquisitions for one shared band to fit. Always look at the result: the boxes
-should enclose the G1 and 4N clusters and span the full height of the S arc.
+Always look at the result: the boxes should enclose the G1 and 4N clusters and
+span the full height of the S arc. If one shared band does not suit every
+acquisition, set `negative_y_range` and `s_phase_y_range` explicitly in the
+panels config -- an explicit pair overrides the fitted split -- or set
+`show_phase_gates: false` and leave the overlay off.
 
 Check `population_counts.csv` in the export folder: it compares FlowKit's
 reconstructed counts against FlowJo's saved counts. Differences under a few
@@ -217,31 +213,46 @@ git clone https://github.com/SansamLab/facspseudocolor.git ~/src/facspseudocolor
 Record the commit in the analysis README; `pak::pak("SansamLab/facspseudocolor@<sha>")`
 pins it.
 
-## Known issues in facspseudocolor (main @ d3c9f79)
+## Known issues in facspseudocolor
 
-Both are worked around here. Remove the workarounds once fixed upstream.
+Requires facspseudocolor from `main` at or after 2026-11-29 (PRs #47-#50).
+The package version string was not bumped, so an older build cannot be
+detected automatically -- if the phase-gate overlay looks wrong or the
+`report:` config block errors, the installed package predates these fixes.
+Reinstall from `main`.
 
-1. `export_flowjo_populations.py --raw-compatible-columns` crashes when a PnS
-   label contains spaces, which is every channel on this cytometer. The flag is
-   not used, so population CSVs carry FlowKit's `raw__<PnN> <PnS>` column names
-   and the configs and all-events export are made to match.
-2. `facs_edu_standard_v2.qmd` fails when its settings come from the documented
-   `report:` config block, because its setup chunk assigns to `params`, which
-   Quarto locks. The settings are passed as `-P` parameters instead.
-3. The frozen EdU model is sensitive to acquisition purity in a way it does not
-   report. On a clean experiment it agreed with expert gates on 95.7% of events;
-   on an acquisition that was 82% debris it called 36.5% of expert G1 cells
-   EdU-positive and the background fit failed. `check_acquisitions.py` exists
-   to catch this before a render.
-4. The default cell-cycle phase bands (`negative_y_range`, `s_phase_y_range`)
-   are expressed on the legacy normalized scale, but the panels plot
-   background-subtracted signal plus a display offset, so the drawn boxes land
-   far below the data. Measured on 2026-11-16 Cyclin B EDU: the low boxes
-   spanned 10,638-12,500 while the EdU-negative median was 10,509, and the S
-   boxes stopped at 38,066 while S-phase cells reached 338,000. Only the
-   overlay is affected -- percentages and EdU levels come from the fitted
-   boundary and the DNA regions, which were correct. `fit_phase_bands.R`
-   derives usable bands; the scaffold leaves the overlay off by default.
-5. `quarto render` has segfaulted (exit 139) instead of surfacing an R error.
-   If a render dies without a message, run the same config through
-   `Rscript -e 'facspseudocolor::read_facs_config("config.yml")'` to see it.
+Two issues remain open upstream and are still worked around here:
+
+1. **Frozen EdU model purity** (SansamLab/facspseudocolor#45, open). The
+   `single_g1_edu_frozen_v1` model builds its features over the complete event
+   frame, so a mostly-debris acquisition shifts them without the model saying
+   so. On a clean experiment it agreed with expert gates on 95.7% of events; on
+   an acquisition that was 82% debris it called 36.5% of expert G1 cells
+   EdU-positive, and the background fit then failed with a message that points
+   at the wrong thing. `check_acquisitions.py` exists to catch this before a
+   render -- keep running it.
+2. **`quarto render` can segfault** (SansamLab/facspseudocolor#46, open). Exit
+   139 with no R error text. If a render dies without a message, run the same
+   config through
+   `Rscript -e 'facspseudocolor::read_facs_config("config.yml")'` to see the
+   real error.
+
+Fixed upstream, workarounds removed:
+
+- Phase-gate bands were drawn on the legacy normalized scale and landed far
+  below the data (#42, fixed by #47). The package now splits at the fitted EdU
+  boundary, so the scaffold turns `show_phase_gates` on and no longer needs a
+  helper script to derive bands. Only the overlay was ever wrong; percentages
+  and EdU levels came from the fitted boundary and the DNA regions and were
+  correct throughout.
+- `facs_edu_standard_v2.qmd` died when its settings came from the documented
+  `report:` config block (#44, fixed by #49). Either form works now; this
+  scaffold keeps passing `-P` parameters, because `run_analysis.sh` is meant to
+  show every setting it uses at the point of use.
+- `export_flowjo_populations.py --raw-compatible-columns` crashed on PnS labels
+  containing spaces (#43, fixed by #48). The flag is usable again. This
+  scaffold still does **not** pass it: the exported CSVs, the generated configs
+  and the all-events export all share FlowKit's `raw__<PnN> <PnS>` naming, and
+  changing that is a coordinated change across `inventory_workspace.py`,
+  `prepare_analysis.py` and every config they write. Worth doing deliberately,
+  against a real workspace, rather than as part of removing a workaround.

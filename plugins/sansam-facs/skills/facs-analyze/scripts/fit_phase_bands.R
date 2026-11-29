@@ -1,19 +1,21 @@
-# Derive phase-gate y bands for the pseudocolor overlay, on the scale the
-# panels actually plot.
+# Derive explicit phase-gate y bands for the pseudocolor overlay, on the scale
+# the panels actually plot.
 #
 #   Rscript fit_phase_bands.R <analysis dir> <config.yml>
 #
-# Why this exists: facspseudocolor's default negative_y_range and
-# s_phase_y_range are expressed on the legacy normalized scale, while the
-# panels plot background-subtracted signal plus a display offset. Drawn with
-# the defaults the boxes land far below the data -- on one real experiment the
-# low boxes started above the median of the EdU-negative population and the
-# S boxes topped out at 38,000 while S-phase cells reached 300,000.
+# No longer needed for the ordinary case. facspseudocolor now splits the bands
+# at each acquisition's own fitted EdU boundary by default
+# (SansamLab/facspseudocolor#42, fixed by #47), so `show_phase_gates: true`
+# lands on the data with nothing to paste.
 #
-# This takes the split from the package's own per-acquisition fitted
-# EdU-negative/positive boundary rather than a hand-picked number, and the
-# outer limits from the plotted data. Print the lines, check they look right
-# on the figure, then paste them into the config.
+# This remains useful when one shared band does not suit every acquisition in
+# an experiment and you want to pin the ranges by hand. It prints the same
+# quantities the package now derives -- the split from the per-acquisition
+# fitted EdU-negative/positive boundary, the outer limits from the plotted
+# data -- and warns when the boundary varies too much between acquisitions for
+# a single shared band to fit. Paste the printed lines into the config as
+# negative_y_range / s_phase_y_range; an explicit pair overrides the fitted
+# split.
 suppressMessages(library(facspseudocolor))
 
 args <- commandArgs(TRUE)

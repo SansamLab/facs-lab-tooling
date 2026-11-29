@@ -23,8 +23,11 @@ def exported_column(pnn: str, pns: str) -> str:
 
     FlowKit labels a channel "<PnN> <PnS>" when a PnS label exists. The
     exporter prefixes raw measurements with "raw__". The friendlier
-    --raw-compatible-columns naming is NOT used: it crashes on PnS labels
-    containing spaces (see SKILL.md, known issues).
+    --raw-compatible-columns naming is deliberately NOT used. It was unusable
+    on this cytometer until SansamLab/facspseudocolor#48, and switching to it
+    now would have to change the column names written by prepare_analysis.py
+    and every generated config in step, so it is a coordinated change to make
+    against a real workspace rather than a drive-by.
     """
     return f"raw__{pnn} {pns}" if pns else f"raw__{pnn}"
 
