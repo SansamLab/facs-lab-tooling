@@ -11,7 +11,7 @@
     {
       "id": "example_edu",
       "description": "EdU experiment (plot_type: edu)",
-      "status": "ready",
+      "status": "blocked",
       "template": "facs_edu_standard_v2.qmd",
       "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis",
       "runs_root": "/absolute/path/to/<experiment>",
@@ -21,13 +21,14 @@
         "show_phase_gate_toggle": "true",
         "embed_pseudocolor_pdf_downloads": "true"
       },
-      "notes": "input_dir needs config.yml + flowjo_gated_csv/, optionally all_events_csv/."
+      "notes": "input_dir needs config.yml + flowjo_gated_csv/, optionally all_events_csv/.",
+      "blocked_reason": "Example entry. Replace input_dir/runs_root with a real prepared analysis-input directory, then set status to 'ready'."
     },
     {
       "id": "example_ph3",
       "description": "pH3 experiment (plot_type: ph3)",
       "status": "blocked",
-      "blocked_reason": "Example entry. Replace with a real prepared input directory.",
+      "blocked_reason": "Example entry. Replace input_dir/runs_root with a real prepared analysis-input directory, then set status to 'ready'.",
       "template": "facs_ph3_standard_v1.qmd",
       "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis_ph3",
       "runs_root": "/absolute/path/to/<experiment>",
@@ -40,7 +41,7 @@
       "id": "example_poi",
       "description": "Protein-of-interest experiment (plot_type: poi)",
       "status": "blocked",
-      "blocked_reason": "Example entry. Replace with a real prepared input directory.",
+      "blocked_reason": "Example entry. Replace input_dir/runs_root with a real prepared analysis-input directory, then set status to 'ready'.",
       "template": "facs_pseudocolor.qmd",
       "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis_poi",
       "runs_root": "/absolute/path/to/<experiment>",

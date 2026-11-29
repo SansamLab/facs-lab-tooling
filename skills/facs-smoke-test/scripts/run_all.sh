@@ -21,6 +21,24 @@ if [[ $# -lt 1 ]]; then
 fi
 REPO_REF=$1
 FILTER=${2:-all}
+
+# The registry is deliberately not in the repository: it names unpublished
+# experiments and holds absolute paths specific to one machine.
+if [[ ! -f "$REGISTRY" ]]; then
+  cat >&2 <<MSG
+No dataset registry at:
+  $REGISTRY
+
+It is gitignored, so a fresh clone does not have one. Create yours from the
+example and fill in each dataset's input_dir and runs_root:
+
+  cp "$SCRIPT_DIR/datasets.example.json" "$REGISTRY"
+
+Aim to cover all three plot_type modes (edu, ph3, poi) -- each takes a
+different path through the package.
+MSG
+  exit 2
+fi
 export FACS_REPO_URL="${FACS_REPO_URL:-$(python3 -c "import json;print(json.load(open('$REGISTRY'))['repo_url'])")}"
 
 TS="$(date -u +%Y%m%d-%H%M%S)"
