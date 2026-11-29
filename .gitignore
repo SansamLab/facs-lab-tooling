@@ -1,0 +1,7 @@
+# The real dataset registry names unpublished experiments and holds absolute
+# paths specific to one machine. Start from datasets.example.json.
+skills/facs-smoke-test/scripts/datasets.json
+
+__pycache__/
+*.pyc
+.DS_Store

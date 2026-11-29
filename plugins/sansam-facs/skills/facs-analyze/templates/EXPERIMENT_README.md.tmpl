@@ -1,0 +1,64 @@
+# <DATE> — <SHORT TITLE>
+
+<One or two sentences: what was measured, in what cells, under what treatment.>
+
+Written <DATE WRITTEN> from the acquisition files, the FlowJo workspace layout
+annotation, and details supplied by <WHO>. Sections marked
+**[needs confirmation]** must be filled in by <WHO RAN IT>.
+
+> Fill in only what someone told you or what the files themselves show. Mark
+> everything else [needs confirmation]. A filename is a hint, not evidence.
+
+## Cells
+
+Parent line: <LINE, tags, degron>
+
+<Construct, transfection, selection, how the population was maintained.>
+
+**[needs confirmation]** Transfection method and date, DNA or virus amount,
+selection drug concentration and duration, recovery time, passage number or
+days in culture at the experiment, and whether editing or expression was
+verified.
+
+## Reagents
+
+<sgRNA / oligo / antibody tables: name, sequence, target locus, purpose.>
+
+## Treatment and labeling
+
+<Drug, concentration, duration. Label, concentration, pulse length.>
+
+**[needs confirmation]** Exact concentrations, pulse length, click chemistry
+and staining protocol, DNA stain, and whether timepoints were staggered to end
+together.
+
+## Samples acquired
+
+<N> acquisitions in `<FCS SUBDIR>/`:
+
+| Group | Condition 1 | Condition 2 | Condition 3 |
+|---|---|---|---|
+| | | | |
+
+Detectors: <DNA channel> (DNA), <target channel> (<target>).
+<Event counts; note any sample that differs markedly.>
+
+**[needs confirmation]** What the control group is; whether an unstained or
+no-label control was acquired.
+
+## Related experiments
+
+<Replicates, earlier attempts, the experiment this one repeats. Check the
+workspace layout text with scripts/read_layout_text.py.>
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `<FCS SUBDIR>/*.fcs` | Raw acquisitions |
+| `<WORKSPACE>.wsp` | FlowJo workspace: gates <list> |
+| `<YYYYMMDD>_facspseudocolor/` | facspseudocolor analysis (see its own README.md) |
+
+## Analysis
+
+<Date, mode, what was produced, and where the numbers are.>

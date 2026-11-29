@@ -1,0 +1,13 @@
+{
+  "name": "sansam-lab",
+  "owner": {
+    "name": "Sansam Lab"
+  },
+  "plugins": [
+    {
+      "name": "sansam-facs",
+      "source": "./",
+      "description": "Prepare and run facspseudocolor analyses on Sansam Lab flow-cytometry experiments."
+    }
+  ]
+}

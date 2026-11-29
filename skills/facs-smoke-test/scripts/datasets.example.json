@@ -1,0 +1,50 @@
+{
+  "repo_url": "https://github.com/SansamLab/facspseudocolor.git",
+  "_comment": [
+    "Copy this file to datasets.json and fill in the paths for your machine.",
+    "datasets.json is gitignored: it holds absolute paths to unpublished",
+    "experiment data and is specific to one machine.",
+    "status is 'ready' or 'blocked'; a blocked entry needs 'blocked_reason'",
+    "and is skipped by run_all.sh with that reason printed."
+  ],
+  "datasets": [
+    {
+      "id": "example_edu",
+      "description": "EdU experiment (plot_type: edu)",
+      "status": "ready",
+      "template": "facs_edu_standard_v2.qmd",
+      "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis",
+      "runs_root": "/absolute/path/to/<experiment>",
+      "render_params": {
+        "flowjo_dna_height_channel": "FL2-H",
+        "show_apex_comparison_toggle": "true",
+        "show_phase_gate_toggle": "true",
+        "embed_pseudocolor_pdf_downloads": "true"
+      },
+      "notes": "input_dir needs config.yml + flowjo_gated_csv/, optionally all_events_csv/."
+    },
+    {
+      "id": "example_ph3",
+      "description": "pH3 experiment (plot_type: ph3)",
+      "status": "blocked",
+      "blocked_reason": "Example entry. Replace with a real prepared input directory.",
+      "template": "facs_ph3_standard_v1.qmd",
+      "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis_ph3",
+      "runs_root": "/absolute/path/to/<experiment>",
+      "render_params": {
+        "gate_geometry_csv": "/absolute/path/to/gate_geometry_ph3_final.csv",
+        "flowjo_dna_height_channel": "raw__FL2-H PE-H"
+      }
+    },
+    {
+      "id": "example_poi",
+      "description": "Protein-of-interest experiment (plot_type: poi)",
+      "status": "blocked",
+      "blocked_reason": "Example entry. Replace with a real prepared input directory.",
+      "template": "facs_pseudocolor.qmd",
+      "input_dir": "/absolute/path/to/<experiment>/facspseudocolor_analysis_poi",
+      "runs_root": "/absolute/path/to/<experiment>",
+      "render_params": {}
+    }
+  ]
+}
