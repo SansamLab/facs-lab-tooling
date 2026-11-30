@@ -1,7 +1,7 @@
 {
   "name": "sansam-facs",
-  "version": "0.5.0",
-  "description": "Prepare and run facspseudocolor analyses on Sansam Lab flow-cytometry experiments: inventory a FlowJo workspace, export gated populations with provenance, generate configs, render reports, and collect quantitation.",
+  "version": "0.6.0",
+  "description": "Prepare and run facspseudocolor analyses on Sansam Lab flow-cytometry experiments: inventory a FlowJo workspace, export gated populations with provenance, generate configs, render reports, collect quantitation, and make BioRender-style workflow slides.",
   "author": {
     "name": "Sansam Lab"
   },
@@ -11,7 +11,9 @@
     "facspseudocolor",
     "flowjo",
     "edu",
-    "cell-cycle"
+    "cell-cycle",
+    "biorender",
+    "powerpoint"
   ],
   "repository": "https://github.com/SansamLab/facs-lab-tooling",
   "license": "MIT",

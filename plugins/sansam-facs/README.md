@@ -8,6 +8,7 @@ analyses on Sansam Lab flow-cytometry experiments.
 | Skill | What it does |
 |---|---|
 | `facs-analyze` | Inventory a FlowJo workspace, confirm the scientific mapping with the experiment owner, export gated populations with provenance, generate configs, render the pseudocolor panels and EdU quantitation reports, and collect the numbers into one table. |
+| `facs-workflow-slide` | Turn an experiment's own notes (README, FlowJo canvas text boxes, sample names, gates) into a one-slide PowerPoint with a BioRender-style cartoon flow chart of what was done. |
 
 The scripts work on their own, without Claude:
 
@@ -19,6 +20,11 @@ python3 $S/read_layout_text.py "<experiment>/<wsp>"         # layout annotations
 python3 $S/prepare_analysis.py --experiment "<dir>" \
     --mapping mapping.json --mode edu --repo ~/src/facspseudocolor
 cd "<experiment>/<YYYYMMDD>_facspseudocolor" && bash run_analysis.sh
+
+# workflow slide (BioRender step needs Claude + the BioRender connector)
+W=skills/facs-workflow-slide/scripts
+python3 $W/collect_experiment_facts.py "<experiment dir>"
+python3 $W/build_workflow_slide.py spec.json "<experiment dir>/<name>_workflow.pptx"
 ```
 
 Add `--gating model` to the prepare step when the workspace has no
@@ -78,6 +84,8 @@ caught both of the upstream bugs listed in the skill before they reached an
 analysis.
 
 ## Status
+
+- **`facs-workflow-slide`** (0.6.0, 2026-11-30): built from `2026_08_26_MYB6_B3_siMYBL1_48hrs_EdU`. Fact collection and the slide builder are tested on that experiment; the generated slide has not yet been opened in PowerPoint.
 
 Version 0.2.0, 2026-11-28.
 
